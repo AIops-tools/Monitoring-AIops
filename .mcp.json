@@ -5,7 +5,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "monitoring-aiops==0.13.4",
+        "monitoring-aiops==0.13.5",
         "monitoring-aiops-mcp"
       ]
     }

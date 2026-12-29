@@ -149,15 +149,21 @@ def test_prtg_post_appends_token(monkeypatch):
 
 
 @pytest.mark.unit
-def test_empty_body_returns_empty_dict(monkeypatch):
+def test_empty_body_raises(monkeypatch):
     conn, _ = _prtg(monkeypatch, [_Resp({}, content=b"")])
-    assert conn.prtg_get("/api/status.json") == {}
+    from monitoring_aiops.connection import MonitoringApiError
+
+    with pytest.raises(MonitoringApiError):
+        conn.prtg_get("/api/status.json")
 
 
 @pytest.mark.unit
-def test_non_json_body_returns_empty_dict(monkeypatch):
+def test_non_json_body_raises(monkeypatch):
     conn, _ = _prtg(monkeypatch, [_Resp(_RAISE, content=b"<html/>")])
-    assert conn.prtg_get("/api/status.json") == {}
+    from monitoring_aiops.connection import MonitoringApiError
+
+    with pytest.raises(MonitoringApiError):
+        conn.prtg_get("/api/status.json")
 
 
 # ── teaching messages for each HTTP status ──────────────────────────────────

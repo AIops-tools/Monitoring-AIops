@@ -213,7 +213,7 @@ class MonitoringConnection:
                 path=path,
             ) from exc
 
-    def _request(self, method: str, path: str, **kwargs: Any) -> Any:
+    def _request(self, method: str, path: str, *, query: bool = False, **kwargs: Any) -> Any:
         resp = self._send(method, path, **kwargs)
         self._settle_port()
         if not (200 <= resp.status_code < 300):
@@ -221,21 +221,40 @@ class MonitoringConnection:
                 _teaching_message(resp.status_code, path, resp.text, self._target.platform),
                 status_code=resp.status_code, path=path,
             )
-        if not resp.content:
+        if self._target.platform == PLATFORM_PRTG and method == "POST":
+            if resp.content.strip().lower() == b"ok":
+                return {}
+        read = method.upper() == "GET" or query
+        if not resp.content and not read:
             return {}
         try:
-            return resp.json()
-        except ValueError:
-            return {}
+            data = resp.json() if resp.content else None
+        except (ValueError, RecursionError):
+            if not read:
+                raise httpx.RemoteProtocolError(
+                    "Invalid write response. Verify the operation before retrying."
+                ) from None
+            raise MonitoringApiError(
+                "Invalid JSON response. Check the API endpoint and any proxy or login page.",
+                status_code=resp.status_code, path=path,
+            ) from None
+        if data is None and read:
+            raise MonitoringApiError(
+                "Expected JSON data, received an empty or null response.",
+                status_code=resp.status_code, path=path,
+            )
+        return data
 
     # ── SolarWinds (SWIS) ────────────────────────────────────────────────
     def swql(self, query: str, params: dict | None = None) -> list[dict]:
         """Run a read-only SWQL query; returns the ``results`` rows."""
         self._require(PLATFORM_SOLARWINDS, "swql")
         body = {"query": query, "parameters": params or {}}
-        data = self._request("POST", f"{_SWIS_BASE}/Query", json=body)
-        rows = data.get("results", []) if isinstance(data, dict) else []
-        return [r for r in rows if isinstance(r, dict)]
+        data = self._request("POST", f"{_SWIS_BASE}/Query", query=True, json=body)
+        rows = data.get("results") if isinstance(data, dict) else None
+        if not isinstance(rows, list) or not all(isinstance(r, dict) for r in rows):
+            raise MonitoringApiError("SWIS query response is missing a results array of objects.")
+        return rows
 
     def swis_invoke(self, entity: str, verb: str, args: list | None = None) -> Any:
         """Invoke a SWIS verb (e.g. Orion.Nodes.Unmanage) — governed writes."""
@@ -290,9 +309,16 @@ class MonitoringConnection:
                 body["auth"] = self._target.secret
             else:
                 headers["Authorization"] = f"Bearer {self._target.secret}"
-        data = self._request("POST", _ZABBIX_RPC, json=body, headers=headers)
-        if not isinstance(data, dict):
-            return data
+        query = method.endswith(".get") or method == "apiinfo.version"
+        data = self._request("POST", _ZABBIX_RPC, query=query, json=body, headers=headers)
+        if not isinstance(data, dict) or (
+            not isinstance(data.get("error"), dict) and data.get("result") is None
+        ):
+            if not query:
+                raise httpx.RemoteProtocolError(
+                    "No Zabbix write result. Verify state before retrying."
+                )
+            raise MonitoringApiError("Zabbix response is missing a result.", path=_ZABBIX_RPC)
         err = data.get("error")
         if isinstance(err, dict):
             if authed and not self._zbx_legacy_auth and self._zbx_auth_error(err):
