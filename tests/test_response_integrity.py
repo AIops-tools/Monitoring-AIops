@@ -70,7 +70,10 @@ def test_empty_write_ack_and_unreadable_write_response(monkeypatch):
     assert "private-marker" not in str(outcome)
 
 
-@pytest.mark.parametrize("payload", [None, {}, {"results": ["invalid"]}])
+@pytest.mark.parametrize(
+    "payload",
+    [None, {}, {"results": ["invalid"]}, {"results": [{"NodeID": 1}, "junk", {"NodeID": 2}]}],
+)
 def test_swql_reads_require_a_row_array(monkeypatch, payload):
     monkeypatch.setattr(TargetConfig, "secret", property(lambda self: "fixture"))
 

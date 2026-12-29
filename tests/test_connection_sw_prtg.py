@@ -76,10 +76,9 @@ def _prtg(monkeypatch, responses):
 @pytest.mark.unit
 def test_swql_posts_query_envelope_and_unwraps_results(monkeypatch):
     conn, client = _sw(monkeypatch, [
-        _Resp({"results": [{"NodeID": 1}, "junk", {"NodeID": 2}]}),
+        _Resp({"results": [{"NodeID": 1}, {"NodeID": 2}]}),
     ])
     rows = conn.swql("SELECT NodeID FROM Orion.Nodes WHERE Caption=@c", {"c": "web01"})
-    # non-dict rows are filtered out
     assert rows == [{"NodeID": 1}, {"NodeID": 2}]
     method, path, kwargs = client.calls[0]
     assert method == "POST"
