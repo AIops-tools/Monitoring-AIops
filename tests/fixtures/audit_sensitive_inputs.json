@@ -1,0 +1,55 @@
+{
+  "mcp": [
+    {
+      "module": "swql",
+      "function": "swql_query",
+      "operation": "run_query",
+      "field": "query",
+      "kwargs": {
+        "query": "SELECT Caption FROM Orion.Nodes WHERE Caption = @needle",
+        "params": {
+          "needle": "__PRIVATE_INPUT__"
+        }
+      },
+      "guards": []
+    },
+    {
+      "module": "swql",
+      "function": "swql_query",
+      "operation": "run_query",
+      "field": "params",
+      "kwargs": {
+        "query": "SELECT Caption FROM Orion.Nodes WHERE Caption = @needle",
+        "params": {
+          "needle": "__PRIVATE_INPUT__"
+        }
+      },
+      "guards": []
+    },
+    {
+      "module": "swql",
+      "function": "swql_canned",
+      "operation": "run_canned",
+      "field": "params",
+      "kwargs": {
+        "name": "nodes_down",
+        "params": {
+          "needle": "__PRIVATE_INPUT__"
+        }
+      },
+      "guards": []
+    }
+  ],
+  "cli": [
+    {
+      "module": "swql",
+      "function": "swql_query",
+      "field": "query",
+      "kwargs": {
+        "query": "SELECT Caption FROM Orion.Nodes WHERE Caption = '__PRIVATE_INPUT__'"
+      },
+      "ops_module": "swql",
+      "operation": "run_query"
+    }
+  ]
+}

@@ -42,7 +42,7 @@ def swql_canned(
 
 @swql_app.command("query")
 @cli_errors
-@audited
+@audited(sensitive_params=["query"])
 def swql_query(
     query: Annotated[str, typer.Argument(help="A read-only SWQL SELECT statement")],
     target: TargetOption = None,

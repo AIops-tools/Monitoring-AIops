@@ -23,7 +23,7 @@ def swql_library(target: Optional[str] = None) -> list:
 
 
 @mcp.tool()
-@governed_tool(risk_level="low")
+@governed_tool(risk_level="low", sensitive_params=["params"])
 @tool_errors("dict")
 def swql_canned(name: str, params: Optional[dict] = None, target: Optional[str] = None,
                 limit: int = 1000) -> dict:
@@ -43,7 +43,7 @@ def swql_canned(name: str, params: Optional[dict] = None, target: Optional[str] 
 
 
 @mcp.tool()
-@governed_tool(risk_level="low")
+@governed_tool(risk_level="low", sensitive_params=["query", "params"])
 @tool_errors("dict")
 def swql_query(query: str, params: Optional[dict] = None, target: Optional[str] = None,
                limit: int = 1000) -> dict:
