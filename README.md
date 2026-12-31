@@ -129,7 +129,7 @@ monitoring-aiops swql canned nodes_down   # run a named canned query
 Run as an MCP server (stdio):
 
 ```bash
-export MONITORING_AIOPS_MASTER_PASSWORD=...   # unlock secrets non-interactively
+# Have your launcher inject MONITORING_AIOPS_MASTER_PASSWORD before starting this process.
 monitoring-aiops mcp
 ```
 

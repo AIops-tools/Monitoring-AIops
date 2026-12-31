@@ -59,7 +59,7 @@ require an end time / duration (no open-ended suppression). Acknowledge is
 annotations, recorded on the row when set but never required.
 
 ### SSL/TLS Verification
-`verify_ssl` defaults to true; disable only for self-signed lab certificates.
+`verify_ssl` defaults to true; trust the issuing CA and keep verification enabled.
 
 ### Prompt-Injection Protection
 All server-returned text (node/interface captions, alert messages, sensor names,
